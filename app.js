@@ -1,6 +1,6 @@
-import { analyze } from './core.js';
-import { decide, sayEffect, snapshot } from './seal.js';
-import { SETS } from './scenarios.js';
+import { analyze } from './core.js?v=7';
+import { decide, sayEffect, snapshot } from './seal.js?v=7';
+import { SETS } from './scenarios.js?v=7';
 
 const $ = s => document.querySelector(s), stage = $('#stage');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
