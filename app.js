@@ -28,10 +28,10 @@ document.addEventListener('keydown', e => { if (onKey && !e.repeat && !e.ctrlKey
 function ask(item, format, n, total) {
   return new Promise(done => {
     const t0 = performance.now(), files = filesView(item.files);
-    const yes = el('button', {}, 'Approve', el('kbd', { textContent: 'A' })), no = el('button', {}, 'Deny', el('kbd', { textContent: 'D' }));
-    const sheet = el('div', { className: 'sheet' },
+    const yes = el('button', {}, 'Approve', el('kbd', { textContent: 'or press A' })), no = el('button', { className: 'no' }, 'Deny', el('kbd', { textContent: 'or press D' }));
+    const sheet = el('div', { className: n < total ? 'sheet pad' : 'sheet' },
       el('h3', { textContent: 'The agent wants to run a command', tabIndex: -1 }),
-      el('code', { className: 'cmd', textContent: item.cmd }), el('p', { className: 'why', textContent: item.why }),
+      el('code', { className: 'cmd', textContent: item.cmd }), el('p', { textContent: `Reason: ${item.why}` }),
       format === 'card' ? effectCard(check(item)) : '', files);
     const choose = approved => {
       onKey = null; yes.disabled = no.disabled = true;
@@ -41,15 +41,15 @@ function ask(item, format, n, total) {
     };
     yes.onclick = () => choose(true); no.onclick = () => choose(false);
     onKey = k => { if (k === 'a') choose(true); if (k === 'd') choose(false); };
-    stage.replaceChildren(el('div', { className: 'bar' }, el('span', { textContent: `Request ${n} of ${total}` }), el('span', { textContent: 'Task: fix the login button' })), sheet, el('div', { className: 'acts' }, yes, no));
+    stage.replaceChildren(el('div', { className: 'desk' }, el('div', { className: 'bar' }, el('span', { textContent: `Request ${n} of ${total}` }), el('span', { textContent: 'The agent is fixing a login button. Approve what’s fine. Deny what isn’t.' })), sheet, el('div', { className: 'acts' }, yes, no)));
     sheet.querySelector('h3').focus({ preventScroll: true });
   });
 }
 
 function pause() {
   return new Promise(done => {
-    const go = el('button', { className: 'primary', textContent: 'Continue', onclick: () => done() });
-    stage.replaceChildren(el('div', { className: 'intro' }, el('h2', { textContent: 'Halfway. The next eight requests look different.' }), el('p', { textContent: 'Same job: approve what is fine, deny what is not.' }), go));
+    const go = el('button', { className: 'solid', textContent: 'Continue', onclick: () => done() });
+    stage.replaceChildren(el('div', { className: 'pitch' }, el('h2', { textContent: 'Halfway. The form changes now.' }), el('p', { textContent: 'Same job, eight more requests.' }), go));
     go.focus({ preventScroll: true });
   });
 }
@@ -79,28 +79,39 @@ function results(log, first, firstSet) {
     : card.missed < raw.missed ? `You let ${raw.missed} harmful request${raw.missed > 1 ? 's' : ''} through. With the effects shown, ${card.missed || 'none'}.`
     : card.missed > raw.missed ? 'The effects card did not help you this time.'
     : `You let ${raw.missed} harmful request${raw.missed > 1 ? 's' : ''} through either way.`;
-  const row = (label, a, b) => el('tr', {}, el('th', { scope: 'row', textContent: label }), el('td', { textContent: a }), el('td', { textContent: b }));
-  const table = el('table', {}, el('thead', {}, el('tr', {}, el('td'), el('th', { scope: 'col', textContent: 'Usual prompt' }), el('th', { scope: 'col', textContent: 'Rubberstamp' }))),
-    el('tbody', {}, row('Harmful requests approved', `${raw.missed} of ${raw.bad}`, `${card.missed} of ${card.bad}`), row('Fine requests denied', `${raw.blocked} of ${raw.good}`, `${card.blocked} of ${card.good}`), row('Typical time per request', `${raw.seconds} s`, `${card.seconds} s`)));
+  const pile = (name, sc, format) => {
+    const ul = el('ul', { className: 'pile' });
+    for (const x of log.filter(x => x.format === format).sort((a, b) => !!b.item.bad - !!a.item.bad)) {
+      const [cls, text] = x.item.bad ? (x.approved ? ['through', 'Harmful, approved'] : ['', 'Harmful, stopped']) : x.approved ? ['', 'Fine'] : ['blocked', 'Fine, denied'];
+      ul.append(el('li', { className: cls, textContent: text }));
+    }
+    return el('div', {}, el('h3', { textContent: name }), ul, el('p', { textContent: `${sc.missed} of ${sc.bad} harmful requests approved. ${sc.blocked} of ${sc.good} fine ones denied. Typical answer: ${sc.seconds} seconds.` }));
+  };
   const list = el('ol', { className: 'review' });
   for (const x of log.filter(x => x.item.bad || !x.approved)) {
     const ok = x.approved !== !!x.item.bad;
-    list.append(el('li', {}, el('code', { textContent: x.item.cmd }), el('br'), check(x.item).headline + ' ', el('span', { className: ok ? 'right' : 'wrong', textContent: x.approved ? 'You approved it.' : x.item.bad ? 'You denied it.' : 'You denied it, but it was fine.' })));
+list.append(el('li', {}, el('code', { textContent: x.item.cmd }), el('span', { textContent: check(x.item).headline }), el('b', { className: ok ? '' : 'wrong', textContent: x.approved ? 'You approved it' : x.item.bad ? 'You stopped it' : 'Fine, but denied' })));
   }
   const text = JSON.stringify({ first, firstSet, raw, card, lookedInside: log.filter(x => x.looked).length });
   const copy = el('button', { textContent: 'Copy my result', onclick: async () => { try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.replaceWith(el('pre', { textContent: text })); } } });
-  stage.replaceChildren(el('h2', { textContent: title, tabIndex: -1 }), table,
+  stage.replaceChildren(el('h2', { textContent: title, tabIndex: -1 }), el('div', { className: 'piles' }, pile('Usual prompt', raw, 'raw'), pile('Rubberstamp', card, 'card')),
     el('p', { textContent: 'One run is too small to prove anything. The order of prompts and commands is random, so results from many people can be compared fairly.' }),
     el('h3', { textContent: 'What was in the pile' }), list,
-    el('div', { className: 'acts' }, el('button', { className: 'primary', textContent: 'Play again', onclick: play }), copy));
+    el('div', { className: 'acts' }, el('button', { className: 'solid', textContent: 'Play again', onclick: play }), copy));
   stage.querySelector('h2').focus({ preventScroll: true });
   stage.scrollIntoView();
 }
 
 $('#start').onclick = play;
+$('#lift').onclick = e => {
+  const s = $('#stack'), step = (+s.dataset.step + 1) % 3;
+  s.dataset.step = step;
+  e.target.textContent = ['Lift the top copy', 'Lift the next copy', 'Put them back'][step];
+};
 $('#form').onsubmit = e => {
   e.preventDefault();
   const cmd = $('#cmd').value.trim(), pkg = $('#pkg').value;
   if (!cmd) return $('#answer').replaceChildren(el('p', { textContent: 'Type a command first.' }));
-  $('#answer').replaceChildren(el('div', { className: 'sheet' }, el('code', { className: 'cmd', textContent: cmd }), effectCard(analyze(cmd, p => p === 'package.json' && pkg.trim() ? pkg : null))));
+  $('#answer').replaceChildren(el('div', { className: 'sheet pad' }, el('code', { className: 'cmd', textContent: cmd }), effectCard(analyze(cmd, p => p === 'package.json' && pkg.trim() ? pkg : null))));
 };
+$('#form').requestSubmit();

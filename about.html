@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Rubberstamp</title>
+<meta name="description" content="Why I built a tool that shows what an AI agent is really asking you to approve.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f8d84a">
+<link rel="canonical" href="https://rubberstamp.rofihosted.space/about.html">
+<meta property="og:title" content="About Rubberstamp">
+<meta property="og:description" content="Why I built a tool that shows what an AI agent is really asking you to approve.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rubberstamp.rofihosted.space/about.html">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Rubberstamp</a>
+  <nav aria-label="Main"><a href="/#check">Check a command</a><a href="/#install">Install</a><a href="/about.html">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">Source</a></nav>
+</header>
+<main class="read">
+  <h1>I was just clicking accept.</h1>
+  <p class="lead">One morning in December 2026 I was working with an AI coding agent. It kept asking for permission, and I kept saying yes. That annoyed me enough to ask what I was saying yes to.</p>
+
+  <h2>The question hides the answer</h2>
+  <p>An agent asks to run <code>npm run analyze</code>. That name is all you get. What happens next is written in another file, which may call another file. By the time something reads your passwords, the prompt is long gone.</p>
+  <p>You could open every file yourself. After the tenth request, you won't.</p>
+
+  <h2>It isn't only me</h2>
+  <p><a href="https://doi.org/10.5281/zenodo.25311336">A December 2026 preprint</a> reports that people accept about 93% of these prompts, and that a third of practitioners say they grow less careful over time.</p>
+  <p>Security warnings had this problem first. In <a href="https://doi.org/10.1145/2702123.2702322">a brain imaging study</a>, attention to a warning dropped sharply after people had seen it twice. Warnings that changed their look held attention better.</p>
+
+  <h2>What was missing</h2>
+  <p>Tools that explain commands exist. So do games that test whether you spot a bad one. <a href="https://arxiv.org/abs/2610.21063">An October 2026 paper</a> showed that clearer approval cards help AI reviewers catch attacks, and said the next step was to try it with people.</p>
+  <p>So I built two things. One follows a command through your own scripts to what it really does. The other lets you try both kinds of prompt and see the difference in your own answers.</p>
+
+  <h2>Why there is no AI inside</h2>
+  <p>The checker uses fixed rules. The same command always gets the same answer, it works offline, and you can read why it said what it said. A checker that can be talked into yes would repeat the problem.</p>
+
+  <h2>What testing changed</h2>
+  <ul>
+    <li><b>It cried wolf.</b> On 684 scripts from 29 popular open-source projects, the first version raised 21 red alarms, and most were wrong. Now it raises none on those scripts.</li>
+    <li><b>It asked too much.</b> It could not fully follow 398 of those scripts. Stopping you each time would cause the habit I wanted to break, so now it leaves a note instead.</li>
+    <li><b>It could be tricked.</b> I wrote 93 harmful commands dressed up to look harmless, and 23 looked too calm. Today 90 are flagged. The other three are described as plain changes or uploads.</li>
+  </ul>
+
+  <h2>What it can't promise</h2>
+  <p>Someone clever can still fool it. It doesn't read third-party packages, and it was tested on examples I chose. A calm card means nothing risky was found. It doesn't mean the command is safe.</p>
+
+  <h2>Who made it</h2>
+  <p>I'm a student, and I built this alone for the Silicon Valley Buildathon 2026, with Claude helping on research, code and text. The code is open under the MIT license.</p>
+  <p class="next"><a class="solid" href="/">Take the two-minute test</a></p>
+</main>
+<footer>
+  <p>Rubberstamp reads commands. It never runs them. This site has no accounts, no cookies and no tracking scripts.</p>
+  <nav aria-label="Footer"><a href="/">Home</a><a href="/about.html">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">Source</a><a href="https://github.com/rofiperlungoding/rubberstamp/issues">Report a problem</a></nav>
+</footer>
+</body>
+</html>

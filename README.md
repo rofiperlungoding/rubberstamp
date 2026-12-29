@@ -14,7 +14,9 @@ Rubberstamp follows the command through your npm scripts, shell files, Makefiles
 
 1. **Play the shift.** Judge 16 requests from an AI agent: eight with the usual prompt, eight with Rubberstamp. You see how many harmful ones you approved each way, and how many fine ones you blocked.
 2. **Check a command.** Paste a command and a `package.json`. Everything stays in your browser.
-3. **Plug it into Claude Code.** It runs as a `PreToolUse` hook, so it improves the prompt you already use.
+3. **Add it to your agent.** It works as an MCP server for any MCP client, as a Claude Code hook, or as a plain terminal command.
+
+**Live:** https://rubberstamp.rofihosted.space
 
 ## Run it
 
@@ -25,14 +27,26 @@ npm test
 npx serve .        # or: npm start (uses Python), then open http://127.0.0.1:4173
 ```
 
-For Claude Code, add this to `.claude/settings.json`:
+**Terminal**, inside any project. The exit code is 1 when the risk is high, so it also works in CI:
+
+```bash
+npx github:rofiperlungoding/rubberstamp check "npm run build"
+```
+
+**MCP**, for Claude, Cursor, Antigravity, VS Code (which names the outer key `servers`) and others. The agent decides when to call it:
+
+```json
+{ "mcpServers": { "rubberstamp": { "command": "npx", "args": ["-y", "github:rofiperlungoding/rubberstamp", "mcp"] } } }
+```
+
+**Claude Code hook**, which checks every Bash command. Add this to `.claude/settings.json`:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [{
       "matcher": "Bash",
-      "hooks": [{ "type": "command", "command": "node /path/to/rubberstamp/hook.mjs" }]
+      "hooks": [{ "type": "command", "command": "node /path/to/rubberstamp/cli.mjs hook" }]
     }]
   }
 }

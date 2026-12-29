@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Claude Code PreToolUse hook. It never approves anything.
 // Only high risk forces a question: asking about everything is how people learn to click yes.
 import { readFileSync, realpathSync, statSync } from 'node:fs';
@@ -26,7 +25,7 @@ export function toHookOutput(r) {
   return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: text } };
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(new URL(import.meta.url))) {
+export async function runHook() {
   let input = '';
   for await (const chunk of process.stdin) input += chunk;
   try {
