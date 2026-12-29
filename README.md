@@ -1,4 +1,4 @@
-<img src="docs/hero.png" alt="Rubberstamp. You clicked approve. On what? See what an AI agent's command does before you say yes.">
+<img src="docs/hero.png" alt="Rubberstamp. See what a command does before you approve it.">
 
 # Rubberstamp
 
@@ -76,8 +76,8 @@ Command explainers and approve-or-deny games already exist. We combine two thing
 
 ## Design choices
 
-- The look follows Material 3 Expressive. Red means danger and nothing else. Blue marks the next action.
-- Colour never works alone. Each risk level also has its own words and its own shape.
+- The page stays quiet so the warning stands out. Red means danger and nothing else. Blue marks the next action.
+- Colour never works alone. Each risk level also has its own label and its own frame.
 - The palette's text pairs meet WCAG 2.2 AA contrast in light and dark mode, on ordinary and wide-gamut screens. A test checks this. Measuring caught our first red, which was too bright for white text.
 - Motion stops when your system asks for reduced motion.
 

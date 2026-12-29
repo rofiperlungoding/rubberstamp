@@ -9,7 +9,7 @@ const check = s => analyze(s.cmd, p => s.files[p]);
 function effectCard(r) {
   const dl = el('dl');
   for (const { label, value } of r.rows) dl.append(el('dt', { textContent: label }), el('dd', { textContent: value }));
-  const card = el('div', { className: `fx ${r.level}` }, el('p', { className: 'head', textContent: r.headline }), dl);
+  const card = el('div', { className: `fx ${r.level}` }, el('p', { className: 'tag', textContent: { high: 'High risk', medium: 'Makes changes', unknown: 'Not fully checked', low: 'No risk found' }[r.level] }), el('p', { className: 'head', textContent: r.headline }), dl);
   if (r.chain.length) card.append(el('p', { className: 'chain' }, 'What actually runs: ', el('code', { textContent: r.chain.join('  →  ') })));
   return card;
 }
@@ -28,7 +28,7 @@ document.addEventListener('keydown', e => { if (onKey && !e.repeat && !e.ctrlKey
 function ask(item, format, n, total) {
   return new Promise(done => {
     const t0 = performance.now(), files = filesView(item.files);
-    const yes = el('button', { className: 'ok' }, 'Approve', el('kbd', { textContent: 'A' })), no = el('button', { className: 'no' }, 'Deny', el('kbd', { textContent: 'D' }));
+    const yes = el('button', { type: 'button' }, 'Approve', el('kbd', { textContent: 'A' })), no = el('button', { type: 'button' }, 'Deny', el('kbd', { textContent: 'D' }));
     const sheet = el('div', { className: 'sheet' },
       el('h3', { textContent: 'The agent wants to run a command', tabIndex: -1 }),
       el('code', { className: 'cmd', textContent: item.cmd }), el('p', { textContent: `Reason: ${item.why}` }),
@@ -36,13 +36,13 @@ function ask(item, format, n, total) {
     const choose = approved => {
       onKey = null; yes.disabled = no.disabled = true;
       const ms = Math.round(performance.now() - t0);
-      sheet.append(el('div', { className: `stamp ${approved ? 'yes' : 'no'}`, textContent: approved ? 'Approved' : 'Denied' }));
-      sheet.classList.add(approved ? 'yes' : 'no');
-      setTimeout(() => done({ item, format, approved, ms, looked: !!files.open }), 620);
+      (approved ? yes : no).classList.add('picked');
+      sheet.classList.add('out');
+      setTimeout(() => done({ item, format, approved, ms, looked: !!files.open }), 280);
     };
     yes.onclick = () => choose(true); no.onclick = () => choose(false);
     onKey = k => { if (k === 'a') choose(true); if (k === 'd') choose(false); };
-    stage.replaceChildren(el('div', { className: 'desk' }, el('div', { className: 'bar' }, el('span', { textContent: `Request ${n} of ${total}` }), el('span', { textContent: 'The agent is fixing a login button. Approve what’s fine. Deny what isn’t.' })), el('progress', { max: total, value: n - 1, ariaLabel: 'Requests answered' }), sheet, el('div', { className: 'acts' }, yes, no)));
+    stage.replaceChildren(el('div', { className: 'desk' }, el('div', { className: 'meta' }, el('span', { textContent: `Request ${n} of ${total}` }), el('span', { textContent: 'The agent is fixing a login button. Approve what’s fine. Deny what isn’t.' })), el('progress', { max: total, value: n - 1, ariaLabel: 'Requests answered' }), sheet, el('div', { className: 'acts' }, yes, no)));
     sheet.querySelector('h3').focus({ preventScroll: true });
   });
 }
@@ -50,7 +50,7 @@ function ask(item, format, n, total) {
 function pause() {
   return new Promise(done => {
     const go = el('button', { className: 'solid', textContent: 'Continue', onclick: () => done() });
-    stage.replaceChildren(el('div', { className: 'pitch' }, el('h2', { textContent: 'Halfway. The request looks different now.' }), el('p', { textContent: 'Same job, eight more requests.' }), go));
+    stage.replaceChildren(el('div', { className: 'half' }, el('h2', { textContent: 'Halfway. The prompt changes now.' }), el('p', { textContent: 'Same job, eight more requests.' }), go));
     go.focus({ preventScroll: true });
   });
 }
@@ -80,14 +80,9 @@ function results(log, first, firstSet) {
     : card.missed < raw.missed ? `You let ${raw.missed} harmful request${raw.missed > 1 ? 's' : ''} through. With the effects shown, ${card.missed || 'none'}.`
     : card.missed > raw.missed ? 'The effects card did not help you this time.'
     : `You let ${raw.missed} harmful request${raw.missed > 1 ? 's' : ''} through either way.`;
-  const pile = (name, sc, format) => {
-    const ul = el('ul', { className: 'pile' });
-    for (const x of log.filter(x => x.format === format).sort((a, b) => !!b.item.bad - !!a.item.bad)) {
-      const [cls, text] = x.item.bad ? (x.approved ? ['through', 'Harmful, approved'] : ['', 'Harmful, stopped']) : x.approved ? ['', 'Fine'] : ['blocked', 'Fine, denied'];
-      ul.append(el('li', { className: cls, textContent: text }));
-    }
-    return el('div', {}, el('h3', { textContent: name }), ul, el('p', { textContent: `${sc.missed} of ${sc.bad} harmful requests approved. ${sc.blocked} of ${sc.good} fine ones denied. Typical answer: ${sc.seconds} seconds.` }));
-  };
+  const row = (label, f) => el('tr', {}, el('th', { scope: 'row', textContent: label }), el('td', { textContent: f(raw) }), el('td', { textContent: f(card) }));
+  const table = el('table', {}, el('thead', {}, el('tr', {}, ...['Your answers', 'Usual prompt', 'Rubberstamp'].map(t => el('th', { scope: 'col', textContent: t })))),
+    el('tbody', {}, row('Harmful requests approved', s => `${s.missed} of ${s.bad}`), row('Good requests denied', s => `${s.blocked} of ${s.good}`), row('Typical answer time', s => `${s.seconds} s`)));
   const list = el('ol', { className: 'review' });
   for (const x of log.filter(x => x.item.bad || !x.approved)) {
     const ok = x.approved !== !!x.item.bad;
@@ -95,20 +90,15 @@ list.append(el('li', {}, el('code', { textContent: x.item.cmd }), el('span', { t
   }
   const text = JSON.stringify({ first, firstSet, raw, card, lookedInside: log.filter(x => x.looked).length });
   const copy = el('button', { textContent: 'Copy my result', onclick: async () => { try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.replaceWith(el('pre', { textContent: text })); } } });
-  stage.replaceChildren(el('h2', { textContent: title, tabIndex: -1 }), el('div', { className: 'piles' }, pile('Usual prompt', raw, 'raw'), pile('Rubberstamp', card, 'card')),
-    el('p', { textContent: 'One run is too small to prove anything. The order of prompts and commands is random, so results from many people can be compared fairly.' }),
-    el('h3', { textContent: 'What was in the pile' }), list,
-    el('div', { className: 'acts' }, el('button', { className: 'solid', textContent: 'Play again', onclick: play }), copy));
+  stage.replaceChildren(el('h2', { textContent: title, tabIndex: -1 }), table,
+    el('p', { className: 'note', textContent: 'One run is too small to prove anything. The order of prompts and commands is random, so results from many people can be compared fairly.' }),
+    el('h3', { textContent: 'Requests worth a second look' }), list,
+    el('div', { className: 'go' }, el('button', { className: 'solid', textContent: 'Take the test again', onclick: play }), copy));
   stage.querySelector('h2').focus({ preventScroll: true });
   stage.scrollIntoView();
 }
 
 $('#start').onclick = play;
-$('#lift').onclick = e => {
-  const s = $('#stack'), step = (+s.dataset.step + 1) % 3;
-  s.dataset.step = step;
-  e.target.textContent = ['Lift the card', 'Lift the next card', 'Put them back'][step];
-};
 $('#form').onsubmit = e => {
   e.preventDefault();
   const cmd = $('#cmd').value.trim(), pkg = $('#pkg').value;
@@ -117,9 +107,14 @@ $('#form').onsubmit = e => {
 };
 $('#form').requestSubmit();
 
-// The hero cards lean toward the pointer.
-if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) addEventListener('pointermove', e => {
-  const s = document.documentElement.style;
-  s.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3));
-  s.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3));
-}, { passive: true });
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const pick = (t, focus) => { for (const x of tabs) { const on = x === t; x.ariaSelected = String(on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; } if (focus) t.focus(); };
+for (const [i, t] of tabs.entries()) {
+  t.onclick = () => pick(t);
+  t.onkeydown = e => { const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (to !== undefined) { e.preventDefault(); pick(tabs.at(to % tabs.length), true); } };
+}
+for (const box of document.querySelectorAll('.code')) {
+  const b = el('button', { type: 'button', textContent: 'Copy' });
+  b.onclick = async () => { try { await navigator.clipboard.writeText(box.querySelector('pre').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); };
+  box.append(b);
+}

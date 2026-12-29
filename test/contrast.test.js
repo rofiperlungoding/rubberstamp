@@ -16,8 +16,8 @@ for (const [i, theme] of ['light', 'dark'].entries()) {
   sets[theme] = c; sets[`${theme}, wide gamut`] = { ...c, ...wide };
 }
 
-const on = ['primary', 'blue', 'tonal', 'mint', 'cream'].map(c => [`on-${c}`, c, 4.5]);
-const pairs = [...on, ['ink', 'bg', 4.5], ['ink', 'sheet', 4.5], ['ink', 'fill', 4.5], ['soft', 'bg', 4.5], ['soft', 'sheet', 4.5], ['soft', 'fill', 4.5], ['link', 'bg', 4.5], ['link', 'sheet', 4.5], ['wrong', 'bg', 4.5], ['white', 'green', 4.5], ['white', 'red', 4.5], ['black', 'yellow', 4.5], ['edge', 'bg', 3], ['edge', 'sheet', 3], ['primary', 'bg', 3]];
+const text = ['ink', 'soft', 'link', 'wrong', 'on-green', 'amber'].flatMap(f => ['bg', 'band', 'sheet'].map(b => [f, b, 4.5]));
+const pairs = [...text, ['ink', 'fill', 4.5], ['soft', 'fill', 4.5], ['on-primary', 'primary', 4.5], ['white', 'red', 4.5], ['edge', 'bg', 3], ['edge', 'band', 3], ['edge', 'sheet', 3], ['primary', 'fill', 3]];
 for (const [gamut, c] of Object.entries(sets)) for (const [a, b, min] of pairs) test(`${gamut}: ${a} on ${b} is at least ${min}:1`, () => {
   const [hi, lo] = [c[a], c[b]].sort((x, y) => y - x), ratio = (hi + .05) / (lo + .05);
   assert.ok(ratio >= min, `${ratio.toFixed(2)}:1`);
