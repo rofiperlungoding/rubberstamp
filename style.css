@@ -104,6 +104,7 @@ main > .read { max-width:800px; } .read h2 { font-size:27px; margin:48px 0 12px;
 
 @media (max-width:860px) {
   .bar { flex-wrap:wrap; padding-block:10px; } header { position:static; } .bar { border-radius:28px; padding:8px 8px 8px 18px; } header nav { order:1; width:100%; justify-content:space-between; margin-left:-10px; } .hero, .band { border-radius:32px; } .hero { min-height:0; } .scene { top:auto; height:520px; } header nav a { padding:9px 9px; white-space:nowrap; font-size:14px; }
+  header nav a:first-child { display:none; }
   .hero, .cols, .trace, .facts { grid-template-columns:minmax(0,1fr); } #answer, #verdict { position:static; } .duel { grid-template-columns:minmax(0,1fr); } .duel div { border-radius:20px 20px 8px 8px; } .duel div:last-child { border-radius:8px 8px 20px 20px; } .trace pre { min-height:0; } .trace li:first-child { border-radius:28px 28px 8px 8px; } .trace li:last-child { border-radius:8px 8px 28px 28px; } .facts div { min-height:180px; } [role=tablist] { overflow-x:auto; } [role=tab] { padding-inline:12px; white-space:nowrap; }
   .desk .acts { position:sticky; bottom:0; padding-block:12px; background:var(--bg); } kbd { display:none; } .review li { grid-template-columns:minmax(0,1fr); } th, td { padding-right:12px; }
 }
