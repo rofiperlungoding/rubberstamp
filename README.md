@@ -76,7 +76,7 @@ Command explainers and approve-or-deny games already exist. We combine two thing
 
 ## Design choices
 
-- The page stays quiet so the warning stands out. Red means danger and nothing else. Blue marks the next action.
+- The look follows Material 3 Expressive, used with restraint: solid surfaces for content, frosted glass only over the hero picture and the menu. Red means danger and nothing else. Green marks the next action.
 - Colour never works alone. Each risk level also has its own label and its own frame.
 - The palette's text pairs meet WCAG 2.2 AA contrast in light and dark mode, on ordinary and wide-gamut screens. A test checks this. Measuring caught our first red, which was too bright for white text.
 - Motion stops when your system asks for reduced motion.
@@ -93,6 +93,6 @@ The page has no backend, no tracking and no accounts, and its security policy bl
 
 ## Credits
 
-Built solo for the Silicon Valley Buildathon 2026, with help from Claude (Anthropic) for research, code and text. No third-party code is included.
+Built solo for the Silicon Valley Buildathon 2026, with help from Claude (Anthropic) for research, code and text. No third-party code is included. Design references: [material-skill](https://github.com/gdlbo/material-skill), [material-3-frosted](https://github.com/marodriguezd/material-3-frosted) and [SeaGlass](https://github.com/mweinbach/SeaGlass).
 
 MIT License.

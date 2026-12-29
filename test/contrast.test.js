@@ -17,7 +17,8 @@ for (const [i, theme] of ['light', 'dark'].entries()) {
 }
 
 const text = ['ink', 'soft', 'link', 'wrong', 'on-green', 'amber'].flatMap(f => ['bg', 'band', 'sheet'].map(b => [f, b, 4.5]));
-const pairs = [...text, ['ink', 'fill', 4.5], ['soft', 'fill', 4.5], ['on-primary', 'primary', 4.5], ['white', 'red', 4.5], ['edge', 'bg', 3], ['edge', 'band', 3], ['edge', 'sheet', 3], ['primary', 'fill', 3]];
+const on = ['mint', 'cobalt', 'sand', 'primary'].map(x => [`on-${x}`, x, 4.5]);
+const pairs = [...text, ...on, ['on-mint', 'sky', 4.5], ['ink', 'fill', 4.5], ['soft', 'fill', 4.5], ['white', 'red', 4.5], ['edge', 'bg', 3], ['edge', 'band', 3], ['edge', 'sheet', 3], ['primary', 'fill', 3]];
 for (const [gamut, c] of Object.entries(sets)) for (const [a, b, min] of pairs) test(`${gamut}: ${a} on ${b} is at least ${min}:1`, () => {
   const [hi, lo] = [c[a], c[b]].sort((x, y) => y - x), ratio = (hi + .05) / (lo + .05);
   assert.ok(ratio >= min, `${ratio.toFixed(2)}:1`);
