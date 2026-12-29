@@ -107,7 +107,7 @@ $('#start').onclick = play;
 $('#lift').onclick = e => {
   const s = $('#stack'), step = (+s.dataset.step + 1) % 3;
   s.dataset.step = step;
-  e.target.textContent = ['Lift the top copy', 'Lift the next copy', 'Put them back'][step];
+  e.target.textContent = ['Lift the card', 'Lift the next card', 'Put them back'][step];
 };
 $('#form').onsubmit = e => {
   e.preventDefault();
@@ -117,7 +117,7 @@ $('#form').onsubmit = e => {
 };
 $('#form').requestSubmit();
 
-// The light and the hero stack lean toward the pointer.
+// The hero cards lean toward the pointer.
 if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) addEventListener('pointermove', e => {
   const s = document.documentElement.style;
   s.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3));

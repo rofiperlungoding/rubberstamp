@@ -76,9 +76,9 @@ Command explainers and approve-or-deny games already exist. We combine two thing
 
 ## Design choices
 
-- Red means danger and nothing else. Blue marks the next action. Yellow marks something in between.
+- The look follows Material 3 Expressive. Red means danger and nothing else. Blue marks the next action.
 - Colour never works alone. Each risk level also has its own words and its own shape.
-- Every text colour meets WCAG 2.2 AA contrast, on ordinary and wide-gamut screens. A test checks this. It caught our first red, which was too bright for white text.
+- The palette's text pairs meet WCAG 2.2 AA contrast in light and dark mode, on ordinary and wide-gamut screens. A test checks this. Measuring caught our first red, which was too bright for white text.
 - Motion stops when your system asks for reduced motion.
 
 ## What it can't do
