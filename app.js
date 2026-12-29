@@ -28,8 +28,8 @@ document.addEventListener('keydown', e => { if (onKey && !e.repeat && !e.ctrlKey
 function ask(item, format, n, total) {
   return new Promise(done => {
     const t0 = performance.now(), files = filesView(item.files);
-    const yes = el('button', {}, 'Approve', el('kbd', { textContent: 'or press A' })), no = el('button', { className: 'no' }, 'Deny', el('kbd', { textContent: 'or press D' }));
-    const sheet = el('div', { className: n < total ? 'sheet pad' : 'sheet' },
+    const yes = el('button', { className: 'ok' }, 'Approve', el('kbd', { textContent: 'A' })), no = el('button', { className: 'no' }, 'Deny', el('kbd', { textContent: 'D' }));
+    const sheet = el('div', { className: 'sheet' },
       el('h3', { textContent: 'The agent wants to run a command', tabIndex: -1 }),
       el('code', { className: 'cmd', textContent: item.cmd }), el('p', { textContent: `Reason: ${item.why}` }),
       format === 'card' ? effectCard(check(item)) : '', files);
@@ -37,11 +37,12 @@ function ask(item, format, n, total) {
       onKey = null; yes.disabled = no.disabled = true;
       const ms = Math.round(performance.now() - t0);
       sheet.append(el('div', { className: `stamp ${approved ? 'yes' : 'no'}`, textContent: approved ? 'Approved' : 'Denied' }));
-      setTimeout(() => done({ item, format, approved, ms, looked: !!files.open }), 450);
+      sheet.classList.add(approved ? 'yes' : 'no');
+      setTimeout(() => done({ item, format, approved, ms, looked: !!files.open }), 620);
     };
     yes.onclick = () => choose(true); no.onclick = () => choose(false);
     onKey = k => { if (k === 'a') choose(true); if (k === 'd') choose(false); };
-    stage.replaceChildren(el('div', { className: 'desk' }, el('div', { className: 'bar' }, el('span', { textContent: `Request ${n} of ${total}` }), el('span', { textContent: 'The agent is fixing a login button. Approve what’s fine. Deny what isn’t.' })), sheet, el('div', { className: 'acts' }, yes, no)));
+    stage.replaceChildren(el('div', { className: 'desk' }, el('div', { className: 'bar' }, el('span', { textContent: `Request ${n} of ${total}` }), el('span', { textContent: 'The agent is fixing a login button. Approve what’s fine. Deny what isn’t.' })), el('progress', { max: total, value: n - 1, ariaLabel: 'Requests answered' }), sheet, el('div', { className: 'acts' }, yes, no)));
     sheet.querySelector('h3').focus({ preventScroll: true });
   });
 }
@@ -49,7 +50,7 @@ function ask(item, format, n, total) {
 function pause() {
   return new Promise(done => {
     const go = el('button', { className: 'solid', textContent: 'Continue', onclick: () => done() });
-    stage.replaceChildren(el('div', { className: 'pitch' }, el('h2', { textContent: 'Halfway. The form changes now.' }), el('p', { textContent: 'Same job, eight more requests.' }), go));
+    stage.replaceChildren(el('div', { className: 'pitch' }, el('h2', { textContent: 'Halfway. The request looks different now.' }), el('p', { textContent: 'Same job, eight more requests.' }), go));
     go.focus({ preventScroll: true });
   });
 }
@@ -112,6 +113,13 @@ $('#form').onsubmit = e => {
   e.preventDefault();
   const cmd = $('#cmd').value.trim(), pkg = $('#pkg').value;
   if (!cmd) return $('#answer').replaceChildren(el('p', { textContent: 'Type a command first.' }));
-  $('#answer').replaceChildren(el('div', { className: 'sheet pad' }, el('code', { className: 'cmd', textContent: cmd }), effectCard(analyze(cmd, p => p === 'package.json' && pkg.trim() ? pkg : null))));
+  $('#answer').replaceChildren(el('div', { className: 'sheet' }, el('code', { className: 'cmd', textContent: cmd }), effectCard(analyze(cmd, p => p === 'package.json' && pkg.trim() ? pkg : null))));
 };
 $('#form').requestSubmit();
+
+// The light and the hero stack lean toward the pointer.
+if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) addEventListener('pointermove', e => {
+  const s = document.documentElement.style;
+  s.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3));
+  s.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3));
+}, { passive: true });

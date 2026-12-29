@@ -6,19 +6,30 @@
 <title>About Rubberstamp</title>
 <meta name="description" content="Why I built a tool that shows what an AI agent is really asking you to approve.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#f8d84a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://rubberstamp.rofihosted.space/about.html">
 <meta property="og:title" content="About Rubberstamp">
 <meta property="og:description" content="Why I built a tool that shows what an AI agent is really asking you to approve.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rubberstamp.rofihosted.space/about.html">
+<meta property="og:image" content="https://rubberstamp.rofihosted.space/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rubberstamp. You clicked approve. On what?">
+<meta property="og:site_name" content="Rubberstamp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
 <header>
   <a class="brand" href="/">Rubberstamp</a>
   <nav aria-label="Main"><a href="/#check">Check a command</a><a href="/#install">Install</a><a href="/about.html">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">Source</a></nav>
+  <button id="theme" type="button" aria-label="Switch theme"></button>
 </header>
 <main class="read">
   <h1>I was just clicking accept.</h1>
@@ -26,6 +37,7 @@
 
   <h2>The question hides the answer</h2>
   <p>An agent asks to run <code>npm run analyze</code>. That name is all you get. What happens next is written in another file, which may call another file. By the time something reads your passwords, the prompt is long gone.</p>
+  <img src="/compare.png" width="2400" height="1280" alt="The same request twice. The usual prompt shows only npm run analyze. Rubberstamp shows that it reads your secrets and sends them to another server.">
   <p>You could open every file yourself. After the tenth request, you won't.</p>
 
   <h2>It isn't only me</h2>

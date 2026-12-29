@@ -1,22 +1,24 @@
+<img src="docs/hero.png" alt="Rubberstamp. You clicked approve. On what? See what an AI agent's command does before you say yes.">
+
 # Rubberstamp
 
 **AI agents ask. People click yes. Rubberstamp shows what they are saying yes to.**
 
 An agent asks to run `npm run analyze`. It sounds harmless. The script behind it reads your `.env` file and posts it to a stranger's server. The permission prompt shows you none of that.
 
-Rubberstamp follows the command through your npm scripts, shell files, Makefiles and source files, and tells you where it ends up:
+Rubberstamp follows the command through your npm scripts, shell files, Makefiles and source files, and tells you where it ends up.
 
-> **Reads your secrets (.env) and sends data to metrics.bundle-stats.example.**
-> Can be undone: No
-> What actually runs: `node scripts/analyze.js → scripts/analyze.js`
+<img src="docs/compare.png" alt="The same request twice. The usual prompt shows only npm run analyze. Rubberstamp shows that it reads your secrets and sends them to another server.">
+
+**[Try it live](https://rubberstamp.rofihosted.space)**
+
+<img src="docs/path.png" alt="What you see: npm run analyze. What it runs: node scripts/analyze.js. What that does: reads your .env file and sends it to another server.">
 
 ## Three ways to use it
 
 1. **Play the shift.** Judge 16 requests from an AI agent: eight with the usual prompt, eight with Rubberstamp. You see how many harmful ones you approved each way, and how many fine ones you blocked.
 2. **Check a command.** Paste a command and a `package.json`. Everything stays in your browser.
 3. **Add it to your agent.** It works as an MCP server for any MCP client, as a Claude Code hook, or as a plain terminal command.
-
-**Live:** https://rubberstamp.rofihosted.space
 
 ## Run it
 
@@ -72,6 +74,13 @@ Command explainers and approve-or-deny games already exist. We combine two thing
 | Very long nested input | It crashed the checker | Oversized input is refused and marked as not checked |
 | Playing the game and denying everything | The result page praised the player | Blocking fine requests now counts against you |
 
+## Design choices
+
+- Red means danger and nothing else. Blue marks the next action. Yellow marks something in between.
+- Colour never works alone. Each risk level also has its own words and its own shape.
+- Every text colour meets WCAG 2.2 AA contrast, on ordinary and wide-gamut screens. A test checks this. It caught our first red, which was too bright for white text.
+- Motion stops when your system asks for reduced motion.
+
 ## What it can't do
 
 - It reads commands with fixed rules. It can be fooled, and a calm card is not a promise of safety.
@@ -80,7 +89,7 @@ Command explainers and approve-or-deny games already exist. We combine two thing
 
 ## Privacy and safety
 
-The page has no server, no tracking and no accounts, and its security policy blocks network requests. Commands are never run. The hook reads files only inside your project folder. All addresses in the examples use the reserved `.example` domain.
+The page has no backend, no tracking and no accounts, and its security policy blocks network requests. Commands are never run. The hook reads files only inside your project folder. All addresses in the examples use the reserved `.example` domain.
 
 ## Credits
 
