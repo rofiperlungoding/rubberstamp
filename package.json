@@ -1,0 +1,12 @@
+{
+  "name": "rubberstamp",
+  "version": "0.1.0",
+  "description": "Shows what an AI agent's command will actually do before you approve it.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "rubberstamp": "hook.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "start": "python -m http.server 4173 --bind 127.0.0.1"
+  }
+}
