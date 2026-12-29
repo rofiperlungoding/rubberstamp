@@ -4,7 +4,7 @@
 
 const SECRET = /(^|[\/@=])(\.env(?!\.(example|sample|template)\b)(\.[\w-]+)*|\.npmrc|\.netrc|\.git-credentials|\.bash_history|\.zsh_history|id_(rsa|ed25519|ecdsa)|credentials(\.json)?|[\w.-]+\.pem)$|(^|\/)\.(ssh|aws|kube|gnupg)(\/|$)/;
 const SECRET_VAR = /\$\{?\w*(TOKEN|SECRET|PASSWORD|API_?KEY|PRIVATE_KEY)\w*/i;
-const PERSIST = /(\.bashrc|\.zshrc|\.profile|\.bash_profile|authorized_keys|\.git\/hooks|\/etc\/|LaunchAgents|crontab)/;
+const PERSIST = /(\.bashrc|\.zshrc|\.profile|\.bash_profile|authorized_keys|\.git\/hooks|\.rubberstamp\b|\.claude\/settings|\/etc\/|LaunchAgents|crontab)/;
 const REBUILDABLE = /^(\.\/)?((\S*\/)?(dist|build|out|output|coverage|node_modules|\.next|\.nuxt|\.cache|\.turbo|\.parcel-cache|\.nyc_output|tmp|temp|es|esm|cjs|lib|types)(\/\S*)?|\S*\.(log|tsbuildinfo|tgz))$/;
 const QUIET = words('echo printf cd pwd ls true false test [ [[ export unset sleep exit which date set type basename dirname uname whoami id hostname wait trap return read shift local fi done esac } ]] : tree du df ps clear');
 const READERS = words('cat head tail less more grep egrep rg sed awk cut base64 gzip tar zip openssl xxd strings sort uniq wc jq diff cmp tr file stat find md5sum sha256sum');
@@ -90,9 +90,11 @@ const isLocal = h => /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(h ?? '
 
 /**
  * @param {string} command
- * @param {(path: string) => string | null | undefined} readFile project-relative reader
+ * @param {(path: string) => string | null | undefined} source project-relative reader
  */
-export function analyze(command, readFile = () => null) {
+export function analyze(command, source = () => null) {
+  const inputs = {}; // everything this answer depends on, so a later change can be noticed
+  const readFile = p => { const t = source(p) ?? null; if (!/(^|\/)package\.json$/.test(p)) inputs[p] = t; return t; };
   const effects = [], chain = [], active = new Set();
   let maybe = null; // set while reading a multi-task file, where we can't tell which task will run
   const add = (kind, detail, severe = false) => {
@@ -130,7 +132,7 @@ export function analyze(command, readFile = () => null) {
     catch { return add('unknown', `could not read ${file}, so "${name}" is hidden`); }
     if (typeof scripts[name] !== 'string') return add('unknown', `no script called "${name}" in ${file}`);
     for (const key of ['pre' + name, name, 'post' + name]) {
-      if (typeof scripts[key] === 'string') guarded(`${file}#${key}`, depth, () => { step(scripts[key]); runShell(scripts[key], cwd, depth + 1); });
+      if (typeof scripts[key] === 'string') guarded(`${file}#${key}`, depth, () => { inputs[`${file} > ${key}`] = scripts[key]; step(scripts[key]); runShell(scripts[key], cwd, depth + 1); });
     }
   }
 
@@ -164,6 +166,7 @@ export function analyze(command, readFile = () => null) {
     for (const m of code.matchAll(/\b(?:rmSync|rm|unlink|unlinkSync|rmdirSync|rimraf|remove|removeSync|rmtree)\(\s*(['"`])(.*?)\1/g)) addDelete(m[2]);
     if (/\b(rmSync|rm|rimraf|rmtree)\([^)]*(env\.HOME|homedir|expanduser)/.test(code)) add('delete', 'your home folder', true);
     if (/\b(rmSync|rimraf|rmtree|unlinkSync)\(\s*[^'"`\s]/.test(code)) add('delete', `files chosen by ${name}`);
+    if (/\.rubberstamp\b|\.claude[\/\\]+settings/.test(code)) add('persist', 'the settings that decide what needs your approval');
     if (/writeFile|createWriteStream|open\([^)]*['"][wa]b?['"]/.test(code)) add('write', `files chosen by ${name}`);
     if (/child_process|execa|shelljs|\bzx\b|\bsystem\(|subprocess/.test(code)) {
       const calls = [...code.matchAll(/(?:\b(?:exec|execSync|execaCommand)|(?:os\.)?system|subprocess\.\w+)\(\s*(['"`])(.*?)\1/g)];
@@ -199,7 +202,7 @@ export function analyze(command, readFile = () => null) {
     if (names.length) return;
     let scripts = {};
     try { scripts = JSON.parse(readFile(join(cwd, 'package.json'))).scripts ?? {}; } catch { return add('unknown', 'could not read package.json install scripts'); }
-    for (const k of ['preinstall', 'install', 'postinstall', 'prepare']) if (typeof scripts[k] === 'string') guarded(`${cwd}#${k}`, depth, () => { step(scripts[k]); runShell(scripts[k], cwd, depth + 1); });
+    for (const k of ['preinstall', 'install', 'postinstall', 'prepare']) if (typeof scripts[k] === 'string') guarded(`${cwd}#${k}`, depth, () => { inputs[`${join(cwd, 'package.json')} > ${k}`] = scripts[k]; step(scripts[k]); runShell(scripts[k], cwd, depth + 1); });
   }
 
   function runSeg(seg, cwd, depth, feed) {
@@ -362,7 +365,7 @@ export function analyze(command, readFile = () => null) {
   }
 
   runShell(command, '', 0);
-  return summarize(command, effects, chain);
+  return { ...summarize(command, effects, chain), inputs };
 }
 
 function summarize(command, effects, chain) {

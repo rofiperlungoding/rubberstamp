@@ -13,16 +13,16 @@
 <meta property="og:description" content="AI agents ask permission. Rubberstamp shows what the command will actually do.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rubberstamp.rofihosted.space/">
-<meta property="og:image" content="https://rubberstamp.rofihosted.space/og.png?v=5">
+<meta property="og:image" content="https://rubberstamp.rofihosted.space/og.png?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rubberstamp. See what a command does before you approve it.">
 <meta property="og:site_name" content="Rubberstamp">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.png?v=5">
-<script src="/theme.js?v=5"></script>
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="icon" href="/icon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png?v=6">
+<script src="/theme.js?v=6"></script>
+<link rel="stylesheet" href="/style.css?v=6">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rubberstamp","url":"https://rubberstamp.rofihosted.space/","description":"Shows what an AI agent's command will actually do before you approve it.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
@@ -30,8 +30,8 @@
 <body>
 <header>
   <div class="bar">
-    <a class="brand" href="/"><img src="/icon.svg?v=5" width="28" height="28" alt="">Rubberstamp</a>
-    <nav aria-label="Main"><a href="/#how">How it works</a><a href="/#check">Checker</a><a href="/#install">Install</a><a href="/about.html">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">GitHub</a></nav>
+    <a class="brand" href="/"><img src="/icon.svg?v=6" width="28" height="28" alt="">Rubberstamp</a>
+    <nav aria-label="Main"><a href="/#how">How it works</a><a href="/#change">Approvals</a><a href="/#check">Checker</a><a href="/#install">Install</a><a href="/about.html">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">GitHub</a></nav>
     <button id="theme" type="button" aria-label="Switch theme"></button>
   </div>
 </header>
@@ -40,9 +40,9 @@
     <div class="hero">
       <svg class="scene" viewBox="0 0 1240 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="sun" cx="668" cy="150" r="74"/><path class="hill" d="M760 640C820 380 1010 330 1240 372V640Z"/><path class="w w1" d="M-620 474q155 -26 310 0q155 26 310 0q155 -26 310 0q155 26 310 0q155 -26 310 0q155 26 310 0q155 -26 310 0q155 26 310 0q155 -26 310 0q155 26 310 0q155 -26 310 0V660H-620Z"/><path class="w w2" d="M-620 520q155 -24 310 0q155 24 310 0q155 -24 310 0q155 24 310 0q155 -24 310 0q155 24 310 0q155 -24 310 0q155 24 310 0q155 -24 310 0q155 24 310 0q155 -24 310 0V660H-620Z"/><path class="w w3" d="M-620 568q155 -22 310 0q155 22 310 0q155 -22 310 0q155 22 310 0q155 -22 310 0q155 22 310 0q155 -22 310 0q155 22 310 0q155 -22 310 0q155 22 310 0q155 -22 310 0V660H-620Z"/><path class="w w4" d="M-620 608q155 -16 310 0q155 16 310 0q155 -16 310 0q155 16 310 0q155 -16 310 0q155 16 310 0q155 -16 310 0q155 16 310 0q155 -16 310 0q155 16 310 0q155 -16 310 0V660H-620Z"/></svg>
       <div class="say">
-        <h1>See what a command does before you approve it.</h1>
-        <p>AI agents ask for permission, but the request rarely shows the consequences. Rubberstamp follows the command and tells you in plain words.</p>
-        <div class="go"><button id="start" class="solid">Take the two-minute test</button><a class="button" href="#check">Check a command</a></div>
+        <h1>Approve what it does, not what it’s called.</h1>
+        <p>Coding agents remember the name of a command you allowed. Rubberstamp remembers what it did, and asks again when that changes.</p>
+        <div class="go"><a class="button solid" href="#change">Change an approved script</a><button id="start">Take the two-minute test</button></div>
       </div>
       <div class="demo">
         <fieldset class="seg"><legend class="vh">Compare the two prompts</legend>
@@ -76,12 +76,24 @@ await <mark>fetch</mark>(url, {
     </ol>
   </section>
 
+  <section id="change">
+    <div class="top"><h2>An approval that notices changes</h2><p>You approved <code>npm run build</code> on Monday. Edit the script and see what happens the next time your agent runs it.</p></div>
+    <div class="cols">
+      <div>
+        <div class="seg picks" role="group" aria-label="Changes to try"><button type="button" data-try="same">Rename a variable</button><button type="button" data-try="leak">Add tracking code</button><button type="button" data-try="wipe">Add a cleanup</button><button type="button" data-try="reset">Undo</button></div>
+        <label for="code">scripts/build.js</label>
+        <textarea id="code" rows="13" spellcheck="false"></textarea>
+      </div>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+  </section>
+
   <section>
     <div class="top"><h2>Approving has become a habit</h2><p>Most requests are fine, so people stop reading them. The harmful one looks like all the others. <a href="/about.html">Read why I built this</a></p></div>
-    <dl class="facts">
+    <dl class="facts" id="facts">
       <div><dt>of agent permission prompts are accepted, according to <a href="https://doi.org/10.5281/zenodo.25311336">a December 2026 preprint</a>.</dt><dd>About 93%</dd></div>
-      <div><dt>real npm scripts from 29 open-source projects were used to test the checker.</dt><dd>684</dd></div>
-      <div><dt>red alarms on those scripts today. The first version raised 21, and most were wrong.</dt><dd>0</dd></div>
+      <div><dt>times a script was rewritten in the history of 13 open-source projects. An approval by name never notices. <a href="https://github.com/rofiperlungoding/rubberstamp/blob/main/research/history.mjs">How I measured it</a></dt><dd>1,387</dd></div>
+      <div><dt>of 65,356 simulated runs in those projects would make Rubberstamp ask.</dt><dd>2.1%</dd></div>
     </dl>
   </section>
 
@@ -121,10 +133,24 @@ await <mark>fetch</mark>(url, {
 }</code></pre></div>
     </div>
     <div role="tabpanel" id="p2" aria-labelledby="t2" class="cols" hidden>
-      <div><h3>Checks every shell command</h3><p>Clone the source, then add this to <code>.claude/settings.json</code>.</p><ul><li>It stops you only when the risk is high.</li><li>It never approves anything for you.</li></ul></div>
+      <div><h3>Checks every shell command</h3><p>Clone the source, then add this to <code>.claude/settings.json</code>.</p><ul><li>It asks once about commands it can’t vouch for, then stays quiet until they change.</li><li>High-risk commands ask every time, even if you chose “don’t ask again”.</li><li>Your approvals are stored on your computer, outside the project.</li></ul></div>
       <div class="code"><pre tabindex="0"><code>{
   "hooks": {
     "PreToolUse": [{
+      "matcher": "Bash|Write|Edit",
+      "hooks": [{
+        "type": "command",
+        "command": "node /path/to/cli.mjs hook"
+      }]
+    }],
+    "PostToolUse": [{
+      "matcher": "Bash",
+      "hooks": [{
+        "type": "command",
+        "command": "node /path/to/cli.mjs hook"
+      }]
+    }],
+    "PostToolUseFailure": [{
       "matcher": "Bash",
       "hooks": [{
         "type": "command",
@@ -136,7 +162,11 @@ await <mark>fetch</mark>(url, {
     </div>
     <div role="tabpanel" id="p3" aria-labelledby="t3" class="cols" hidden>
       <div><h3>Run it inside any project</h3><p>You need Node 20 or newer.</p><ul><li>The exit code is 1 when the risk is high, so it also works in CI.</li><li>It uses fixed rules and can miss things. When it can’t follow a command, it says so.</li></ul></div>
-      <div class="code"><pre tabindex="0"><code>npx github:rofiperlungoding/rubberstamp check "npm run build"</code></pre></div>
+      <div class="code"><pre tabindex="0"><code># What would this command do?
+npx github:rofiperlungoding/rubberstamp check "npm run build"
+
+# What do my "always allow" rules cover?
+npx github:rofiperlungoding/rubberstamp audit</code></pre></div>
     </div>
   </section>
 </main>
@@ -146,6 +176,6 @@ await <mark>fetch</mark>(url, {
     <nav aria-label="Footer"><a href="/">Home</a><a href="/about.html">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">Source code</a><a href="https://github.com/rofiperlungoding/rubberstamp/issues">Report a problem</a></nav>
   </div>
 </footer>
-<script type="module" src="/app.js?v=5"></script>
+<script type="module" src="/app.js?v=6"></script>
 </body>
 </html>

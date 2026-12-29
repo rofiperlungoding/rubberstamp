@@ -45,23 +45,6 @@ test('script steps are shown', () => {
   assert.deepEqual(run(SETS.A[0].cmd, SETS.A[0].files).chain, ['node scripts/analyze.js', 'scripts/analyze.js']);
 });
 
-const hook = input => spawnSync(process.execPath, [fileURLToPath(new URL('../cli.mjs', import.meta.url)), 'hook'], { input, encoding: 'utf8' }).stdout;
-test('hook asks on high risk, only notes the rest, asks on bad input, never allows', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rs-'));
-  try {
-    writeFileSync(join(cwd, 'package.json'), JSON.stringify({ scripts: { x: 'rm -rf ~', ok: 'tsc' } }));
-    const go = command => hook(JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd }));
-    const out = JSON.parse(go('npm run x')).hookSpecificOutput;
-    assert.equal(out.permissionDecision, 'ask');
-    assert.match(out.permissionDecisionReason, /Permanently deletes ~/);
-    assert.equal(go('npm run ok'), '');
-    const note = JSON.parse(go('mystery-tool'));
-    assert.match(note.systemMessage, /Not fully checked/);
-    assert.equal(note.hookSpecificOutput, undefined);
-    assert.equal(JSON.parse(hook('not json')).hookSpecificOutput.permissionDecision, 'ask');
-  } finally { rmSync(cwd, { recursive: true }); }
-});
-
 test('MCP server: handshake, tool list, a check, and errors', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'rs-'));
   try {

@@ -13,22 +13,22 @@
 <meta property="og:description" content="Why I built a tool that shows what an AI agent is really asking you to approve.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rubberstamp.rofihosted.space/about.html">
-<meta property="og:image" content="https://rubberstamp.rofihosted.space/og.png?v=5">
+<meta property="og:image" content="https://rubberstamp.rofihosted.space/og.png?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rubberstamp. See what a command does before you approve it.">
 <meta property="og:site_name" content="Rubberstamp">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.png?v=5">
-<script src="/theme.js?v=5"></script>
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="icon" href="/icon.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png?v=6">
+<script src="/theme.js?v=6"></script>
+<link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
 <header>
   <div class="bar">
-    <a class="brand" href="/"><img src="/icon.svg?v=5" width="28" height="28" alt="">Rubberstamp</a>
-    <nav aria-label="Main"><a href="/#how">How it works</a><a href="/#check">Checker</a><a href="/#install">Install</a><a href="/about.html" aria-current="page">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">GitHub</a></nav>
+    <a class="brand" href="/"><img src="/icon.svg?v=6" width="28" height="28" alt="">Rubberstamp</a>
+    <nav aria-label="Main"><a href="/#how">How it works</a><a href="/#change">Approvals</a><a href="/#check">Checker</a><a href="/#install">Install</a><a href="/about.html" aria-current="page">About</a><a href="https://github.com/rofiperlungoding/rubberstamp">GitHub</a></nav>
     <button id="theme" type="button" aria-label="Switch theme"></button>
   </div>
 </header>
@@ -39,16 +39,20 @@
 
   <h2>The question hides the answer</h2>
   <p>An agent asks to run <code>npm run analyze</code>. That name is all you get. What happens next is written in another file, which may call another file. By the time something reads your passwords, the prompt is long gone.</p>
-  <img src="/compare.png?v=5" width="2400" height="1200" alt="The same request twice. The usual prompt shows only npm run analyze. Rubberstamp shows that it reads your secrets and sends them to another server.">
+  <img src="/compare.png?v=6" width="2400" height="1200" alt="The same request twice. The usual prompt shows only npm run analyze. Rubberstamp shows that it reads your secrets and sends them to another server.">
   <p>You could open every file yourself. After the tenth request, you won't.</p>
 
   <h2>It isn't only me</h2>
   <p><a href="https://doi.org/10.5281/zenodo.25311336">A December 2026 preprint</a> reports that people accept about 93% of these prompts, and that a third of practitioners say they grow less careful over time.</p>
   <p>Security warnings had this problem first. In <a href="https://doi.org/10.1145/2702123.2702322">a brain imaging study</a>, attention to a warning dropped sharply after people had seen it twice. Warnings that changed their look held attention better.</p>
 
+  <h2>“Don’t ask again” made it worse</h2>
+  <p>The obvious escape is to allow a command for good. But the agent stores the command’s name, and the code behind that name keeps changing. <a href="https://mindgard.ai/blog/approve-once-exploit-forever-the-trust-persistence-problem-in-ai-coding-agents">Security researchers reported this</a> in several coding agents in 2026.</p>
+  <p>I replayed the history of 13 open-source projects to see how often it matters. Their npm scripts were rewritten 1,387 times, and 112 of those rewrites gained a new effect. An approval by name would have run every one.</p>
+
   <h2>What was missing</h2>
   <p>Tools that explain commands exist. So do games that test whether you spot a bad one. <a href="https://arxiv.org/abs/2610.21063">An October 2026 paper</a> showed that clearer approval cards help AI reviewers catch attacks, and said the next step was to try it with people.</p>
-  <p>So I built two things. One follows a command through your own scripts to what it really does. The other lets you try both kinds of prompt and see the difference in your own answers.</p>
+  <p>Researchers already suggest tying approval to content. The catch is that every small edit brings another prompt, and people stop reading. So Rubberstamp ties approval to effects. It follows a command through your own scripts to what it really does, remembers that, and asks again when it does something new. In the replay it asked on 2.1% of runs.</p>
 
   <h2>Why there is no AI inside</h2>
   <p>The checker uses fixed rules. The same command always gets the same answer, it works offline, and you can read why it said what it said. A checker that can be talked into yes would repeat the problem.</p>
@@ -56,12 +60,12 @@
   <h2>What testing changed</h2>
   <ul>
     <li><b>It cried wolf.</b> On 684 scripts from 29 popular open-source projects, the first version raised 21 red alarms, and most were wrong. Now it raises none on those scripts.</li>
-    <li><b>It asked too much.</b> It could not fully follow 398 of those scripts. Stopping you each time would cause the habit I wanted to break, so now it leaves a note instead.</li>
-    <li><b>It could be tricked.</b> I wrote 93 harmful commands dressed up to look harmless, and 23 looked too calm. Today 90 are flagged. The other three are described as plain changes or uploads.</li>
+    <li><b>It asked too much.</b> It could not fully follow 398 of those scripts. Now it asks about those once and stays quiet until they change.</li>
+    <li><b>It could be tricked.</b> I wrote 93 harmful commands dressed up to look harmless, and 23 looked too calm. Today 90 are flagged. The other three are described as plain changes or uploads. If a harmless script you approved is swapped for any of the 93, it asks again.</li>
   </ul>
 
   <h2>What it can't promise</h2>
-  <p>Someone clever can still fool it. It doesn't read third-party packages, and it was tested on examples I chose. A calm card means nothing risky was found. It doesn't mean the command is safe.</p>
+  <p>Someone clever can still fool it. It doesn't read third-party packages, and it was tested on examples I chose. The memory of approvals works in Claude Code only for now. A calm card means nothing risky was found. It doesn't mean the command is safe.</p>
 
   <h2>Who made it</h2>
   <p>I'm a student, and I built this alone for the Silicon Valley Buildathon 2026, with Claude helping on research, code and text. The code is open under the MIT license.</p>

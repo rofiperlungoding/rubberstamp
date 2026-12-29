@@ -2,7 +2,8 @@
 // One entry point, three ways in: a terminal command, an MCP server and a Claude Code hook.
 import { createInterface } from 'node:readline';
 import { analyze } from './core.js';
-import { projectReader, runHook } from './hook.mjs';
+import { audit, auditText } from './audit.mjs';
+import { forget, projectReader, runHook } from './hook.mjs';
 
 const toText = r => [`${r.level.toUpperCase()}: ${r.headline}`, ...r.rows.map(x => `${x.label}: ${x.value}`), ...(r.chain.length ? [`What actually runs: ${r.chain.join(' → ')}`] : [])].join('\n');
 
@@ -16,7 +17,7 @@ const TOOL = {
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 function handle({ method, params = {} }) {
-  if (method === 'initialize') return { protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'rubberstamp', version: '0.2.0' } };
+  if (method === 'initialize') return { protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'rubberstamp', version: '0.3.0' } };
   if (method === 'ping') return {};
   if (method === 'tools/list') return { tools: [TOOL] };
   if (method === 'tools/call') {
@@ -47,7 +48,13 @@ else if (mode === 'check' && rest.length) {
   const r = analyze(rest.join(' '), projectReader(process.cwd()));
   console.log(toText(r));
   process.exitCode = r.level === 'high' ? 1 : 0;
+} else if (mode === 'audit') {
+  const list = audit(process.cwd(), projectReader(process.cwd()));
+  console.log(auditText(list));
+  process.exitCode = list.some(x => x.results.some(r => r.level === 'high')) ? 1 : 0;
+} else if (mode === 'forget') {
+  forget(process.cwd()); console.log('Forgot every approval for this project. Rubberstamp will ask again.');
 } else {
-  console.log('rubberstamp check "npm run build"   see what a command will do (exit code 1 when the risk is high)\nrubberstamp mcp                     start the MCP server\nrubberstamp hook                    run as a Claude Code PreToolUse hook');
+  console.log('rubberstamp check "npm run build"   see what a command will do (exit code 1 when the risk is high)\nrubberstamp mcp                     start the MCP server\nrubberstamp hook                    run as a Claude Code hook that remembers approvals\nrubberstamp audit                   show what your existing allow rules cover today\nrubberstamp forget                  forget the approvals for this project');
   process.exitCode = mode ? 2 : 0;
 }

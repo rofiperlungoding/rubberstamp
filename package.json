@@ -1,11 +1,11 @@
 {
   "name": "rubberstamp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shows what an AI agent's command will actually do before you approve it.",
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=20" },
-  "files": ["cli.mjs", "core.js", "hook.mjs"],
+  "files": ["cli.mjs", "core.js", "seal.js", "hook.mjs", "audit.mjs"],
   "bin": { "rubberstamp": "cli.mjs" },
   "scripts": {
     "test": "node --test",
